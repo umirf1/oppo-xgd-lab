@@ -1,6 +1,6 @@
 # Implementation Plan
 
-## Chunk 1: team foundation
+## Chunk 1: team foundation (live)
 
 - Project creation and local storage.
 - Provider detection and validation.
@@ -11,7 +11,7 @@
 - Tests against synthetic fixtures and the supplied workbooks.
 - Public repository and Streamlit deployment.
 
-## Chunk 2: player analysis
+## Chunk 2: player analysis (live)
 
 - Opta player parser and participant validation.
 - Fixture join to provider team npxGD.
@@ -19,8 +19,9 @@
 - Raw/per-90/rate metric lenses.
 - Player filters, individual correlation pages and comparison.
 - Editable player position registry.
+- Real-file validation: 760 Opta squad rows across 38 fixtures, with all rows matched to team npxGD and zero-minute rows excluded from analysis.
 
-## Chunk 3: comparison and reporting
+## Chunk 3: comparison and reporting (next)
 
 - Team raw-style and npxGD-relationship comparison.
 - Sort by Team A, Team B, absolute relationship and theme.

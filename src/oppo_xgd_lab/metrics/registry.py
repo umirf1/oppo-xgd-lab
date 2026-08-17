@@ -26,6 +26,13 @@ IDENTITY_COLUMNS = {
     "venue",
     "source_file",
     "npxg_method",
+    "player_name",
+    "minutes_played",
+    "started",
+    "appearance",
+    "substitute_on",
+    "substitute_off",
+    "position_group",
 }
 
 TARGET_COLUMNS = {"xg_for", "xg_against", "xgd", "npxg_for", "npxg_against", "npxgd"}
@@ -57,7 +64,20 @@ def infer_metric_type(source_name: str, canonical_name: str) -> str:
         token in name for token in ("goal_kick", "goal_ending", "shot_distance", "with_shots_rate")
     ):
         return "output"
-    if any(token in source for token in ("average", " per ", "distance", "length", "tempo", "ppda")):
+    if source.startswith("percentage of") or source.startswith("% time"):
+        return "share"
+    if "goal" in source and ("percentage" in source or "%" in source) and "conversion" not in source:
+        return "share"
+    if source.endswith(" success"):
+        return "success_rate"
+    if any(
+        token in source
+        for token in ("average", " per ", "tempo", "ppda", "directness", "intensity", "max speed")
+    ):
+        return "average"
+    if "distance" in source and not source.startswith("total") and not any(
+        token in source for token in ("distance run", "running distance", "sprinting distance")
+    ):
         return "average"
     if any(token in name for token in ("possession_pct", "_share", "long_pass_pct")):
         return "share"

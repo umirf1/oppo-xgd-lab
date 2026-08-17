@@ -24,6 +24,8 @@
 
 `upload -> immutable raw file -> provider parser -> validation -> canonical match table -> DuckDB/Parquet -> analysis run -> UI/export`
 
+Player analysis adds `player-match table -> provider/fixture validation -> many-to-one team npxGD join -> participation/exposure filters -> per-player analysis`.
+
 ## Provider isolation
 
 Every import, match and result stores `provider`. Analyses use one provider target at a time. Provider definitions are displayed with exact/app-derived status.
@@ -36,3 +38,6 @@ Every import, match and result stores `provider`. Analyses use one provider targ
 - Correlations are sorted by signed or absolute value.
 - P-values are adjusted across the analysis run with Benjamini-Hochberg q-values.
 - Confidence combines sample size and effect size using the documented thresholds.
+- Player relationships use one observation per player per fixture and are never calculated across pooled squad rows.
+- Per-90 conversion applies only to volume, successful-volume and output metrics.
+- Zero-minute squad rows remain stored but are excluded before player analysis.

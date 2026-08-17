@@ -6,6 +6,7 @@ import streamlit as st
 
 from src.oppo_xgd_lab.projects import get_project, list_projects
 from src.oppo_xgd_lab.ui.home import render_home
+from src.oppo_xgd_lab.ui.player_analysis import render_player_analysis
 from src.oppo_xgd_lab.ui.styles import apply_styles, render_brand
 from src.oppo_xgd_lab.ui.team_analysis import render_team_analysis
 from src.oppo_xgd_lab.ui.upload import render_upload
@@ -28,7 +29,13 @@ def main() -> None:
         st.markdown('<p class="sidebar-kicker">OPPO / ANALYSIS WORKBENCH</p>', unsafe_allow_html=True)
         page = st.radio(
             "Workspace",
-            ["Project dashboard", "Upload / Import", "Team analysis", "Build roadmap"],
+            [
+                "Project dashboard",
+                "Upload / Import",
+                "Team analysis",
+                "Player analysis",
+                "Build roadmap",
+            ],
             label_visibility="collapsed",
         )
         st.divider()
@@ -45,7 +52,7 @@ def main() -> None:
             st.session_state.active_project_slug = selected
         else:
             st.caption("Create your first project from the dashboard.")
-        st.markdown('<p class="build-tag">PUBLIC BUILD · CHUNK 1</p>', unsafe_allow_html=True)
+        st.markdown('<p class="build-tag">PUBLIC BUILD · CHUNK 2</p>', unsafe_allow_html=True)
 
     render_brand()
     project = get_project(st.session_state.get("active_project_slug", ""))
@@ -61,14 +68,19 @@ def main() -> None:
             st.info("Create a project and import a team file first.")
         else:
             render_team_analysis(project)
+    elif page == "Player analysis":
+        if project is None:
+            st.info("Create a project and import matching Opta team and player files first.")
+        else:
+            render_player_analysis(project)
     else:
         st.markdown("## Build roadmap")
         st.markdown(
             """
             <div class="roadmap-grid">
               <div class="roadmap-card active"><span>01 · LIVE</span><h3>Team foundation</h3><p>Projects, Wyscout and Opta import, provider-correct npxGD, correlations, lists and exports.</p></div>
-              <div class="roadmap-card"><span>02 · NEXT</span><h3>Player relationships</h3><p>Opta player-match import, minutes-aware metrics and relationships with team npxGD.</p></div>
-              <div class="roadmap-card"><span>03</span><h3>Comparison studio</h3><p>Team A/B style, npxGD relationship charts, player comparison and report production.</p></div>
+              <div class="roadmap-card active"><span>02 · LIVE</span><h3>Player relationships</h3><p>Opta player-match import, minutes-aware metrics and relationships with team npxGD.</p></div>
+              <div class="roadmap-card"><span>03 · NEXT</span><h3>Comparison studio</h3><p>Team A/B style, npxGD relationship charts, player comparison and report production.</p></div>
             </div>
             """,
             unsafe_allow_html=True,
