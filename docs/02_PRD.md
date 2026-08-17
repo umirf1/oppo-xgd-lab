@@ -54,7 +54,23 @@ Player interpretations must state that a match relationship is not proof of indi
 
 ## Comparison
 
-Separate raw style, average npxGD and metric relationship with npxGD. Cross-provider comparison only uses canonical metrics whose definitions are sufficiently equivalent.
+Separate three questions:
+
+- `Performance level`: average npxG for, npxG against and npxGD.
+- `Raw style level`: provider metric means, shown with raw values and a within-pair index when many units share one chart.
+- `Relationship with npxGD`: each team's separate Pearson/Spearman relationship for every common metric.
+
+Support sorting by Team A high-to-low, Team B high-to-low, largest gap, strongest relationship, theme and metric name. Cross-provider comparison only aligns matching canonical names and metric types and must warn that provider event definitions can still differ. A within-pair index is never described as quality or as a league percentile.
+
+Player comparison supports two to five players from one provider/project, raw or per-90 style profiles and separately calculated player-match relationships with team npxGD.
+
+## Stability
+
+For a selected metric, provide a deterministic bootstrap distribution, 95% interval, same-sign resample rate, positive probability and leave-one-out correlation range. Label a result stable only when at least 90% of bootstrap samples retain its sign and the 95% interval excludes zero.
+
+## Reports
+
+Generate a deterministic report preview and export package containing summary Markdown, self-contained HTML, a portable SVG report image, cleaned matches, correlations and XLSX analysis. Allow the ZIP package to be downloaded or saved under the project's local `reports` directory.
 
 ## Game state
 

@@ -12,6 +12,48 @@ def _metric_phrase(row: pd.Series) -> str:
     return f"{direction} {row['metric'].replace('_', ' ')} (r={row['pearson_corr']:.2f})"
 
 
+def _family_name(metric: str) -> str:
+    """Return a loose action family for matching volume and efficiency variants."""
+    label = metric.casefold()
+    for suffix in (
+        "_success_rate",
+        "_accuracy_rate",
+        "_with_shots_rate",
+        "_rate",
+        "_volume",
+    ):
+        label = label.removesuffix(suffix)
+    for token in ("_won", "_accurate", "_successful", "_with_shots", "_on_target"):
+        label = label.replace(token, "")
+    replacements = {"passes": "pass", "duels": "duel", "crosses": "cross", "tackles": "tackle"}
+    return "_".join(replacements.get(part, part) for part in label.split("_") if part)
+
+
+def _volume_efficiency_sentence(correlations: pd.DataFrame) -> str | None:
+    if "metric_type" not in correlations:
+        return None
+    volumes = correlations.loc[correlations["metric_type"] == "volume"].copy()
+    rates = correlations.loc[correlations["metric_type"] == "success_rate"].copy()
+    if volumes.empty or rates.empty:
+        return None
+    volumes["family"] = volumes["metric"].map(_family_name)
+    rates["family"] = rates["metric"].map(_family_name)
+    pairs = volumes.merge(rates, on="family", suffixes=("_volume", "_rate"))
+    if pairs.empty:
+        return None
+    pairs["pair_strength"] = pairs[["pearson_corr_volume", "pearson_corr_rate"]].abs().max(axis=1)
+    row = pairs.sort_values("pair_strength", ascending=False).iloc[0]
+    volume_outcome = "better" if row["pearson_corr_volume"] >= 0 else "worse"
+    rate_outcome = "better" if row["pearson_corr_rate"] >= 0 else "worse"
+    family = str(row["family"]).replace("_", " ")
+    return (
+        f"For {family}, higher action volume is associated with {volume_outcome} npxGD "
+        f"(r={row['pearson_corr_volume']:.2f}), while higher success rate is associated with "
+        f"{rate_outcome} npxGD (r={row['pearson_corr_rate']:.2f}). This separates how often the "
+        "action occurs from how efficiently it is executed."
+    )
+
+
 def generate_team_summary(
     team_name: str,
     correlations: pd.DataFrame,
@@ -29,6 +71,7 @@ def generate_team_summary(
     positives = tactical.loc[tactical["pearson_corr"] > 0].head(3)
     warnings = tactical.loc[tactical["pearson_corr"] < 0].head(3)
     obvious = correlations.loc[correlations["metric_category"] == "obvious_output"].head(3)
+    volume_efficiency = _volume_efficiency_sentence(correlations)
 
     lines = [f"# {team_name}: npxGD relationship summary", ""]
     if not positives.empty:
@@ -59,6 +102,8 @@ def generate_team_summary(
                 "",
             ]
         )
+    if volume_efficiency:
+        lines.extend(["## Volume versus efficiency", volume_efficiency, ""])
     lines.extend(
         [
             "## Data caveats",

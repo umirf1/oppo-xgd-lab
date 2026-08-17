@@ -14,9 +14,9 @@ def render_home(project: Project | None) -> None:
     st.markdown(
         """
         <section class="hero">
-          <div class="eyebrow">Football patterns, with the definitions left attached</div>
-          <h1>Find the matches<br>inside the averages.</h1>
-          <p>Upload provider exports and inspect which tactical actions rise or fall with non-penalty xG difference. Every result keeps its raw values, sample size and provider method visible.</p>
+          <div class="eyebrow">Football analysis without hidden assumptions</div>
+          <h1>Turn match exports<br>into questions.</h1>
+          <p>Import Wyscout or Opta data, separate style from performance, and inspect which tactical actions move with non-penalty xG difference. Definitions, raw values, sample sizes and limitations remain visible.</p>
         </section>
         """,
         unsafe_allow_html=True,
@@ -35,6 +35,19 @@ def render_home(project: Project | None) -> None:
             """,
             unsafe_allow_html=True,
         )
+
+    st.markdown(
+        """
+        <div class="section-label">Workflow</div>
+        <div class="workflow-grid">
+          <div class="workflow-step"><span>01</span><h3>Create a project</h3><p>One local workspace per team and season.</p></div>
+          <div class="workflow-step"><span>02</span><h3>Import provider data</h3><p>Validate team or player exports before storage.</p></div>
+          <div class="workflow-step"><span>03</span><h3>Analyse relationships</h3><p>Inspect direction, raw values and stability.</p></div>
+          <div class="workflow-step"><span>04</span><h3>Compare and report</h3><p>Separate performance, style and npxGD effects.</p></div>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
 
     with st.expander("Create a new project", expanded=project is None):
         with st.form("create_project"):

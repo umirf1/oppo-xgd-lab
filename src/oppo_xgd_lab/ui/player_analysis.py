@@ -160,7 +160,7 @@ def _render_style_mode(
         orientation="h",
         hover_data={"matches": True, "minutes": True, "median_value": ":.2f"},
         labels={"mean_value": f"{metric.replace('_', ' ')} {suffix}", "player_name": ""},
-        color_discrete_sequence=["#D9542B", "#3D7D88", "#B8D63C", "#C69B5B", "#6F6558", "#9B6B83"],
+        color_discrete_sequence=["#111111", "#444444", "#777777", "#999999", "#bbbbbb", "#dddddd"],
     )
     chart.update_layout(
         height=max(480, 35 * len(style) + 160),
@@ -279,7 +279,7 @@ def _render_relationship_mode(
             "mean_value": ":.2f",
         },
         labels={"pearson_corr": "Relationship with team npxGD", "chart_label": ""},
-        color_discrete_sequence=["#D9542B", "#3D7D88", "#B8D63C", "#C69B5B"],
+        color_discrete_sequence=["#111111", "#555555", "#999999", "#cccccc"],
     )
     chart.update_layout(
         height=max(540, min(10000, 30 * len(chart_data) + 180)),
@@ -287,7 +287,7 @@ def _render_relationship_mode(
         plot_bgcolor="rgba(0,0,0,0)",
         margin={"l": 20, "r": 20, "t": 20, "b": 30},
     )
-    chart.add_vline(x=0, line_width=1, line_color="#102D2A")
+    chart.add_vline(x=0, line_width=1, line_color="#111111")
     st.plotly_chart(chart, width="stretch")
 
     table_tab, list_tab = st.tabs(["Sortable table", "Detailed list"])
@@ -323,6 +323,7 @@ def _render_relationship_mode(
                   <h4>{row['player_name']} · {row['metric']}</h4>
                   <div class="metric-meta"><span class="{sign_class}">Pearson: {row['pearson_corr']:+.2f}</span> · Spearman: {row['spearman_corr']:+.2f} · Type: {row['metric_type']} · n: {row['n']} matches · Minutes: {row['player_minutes']} · Confidence: {row['confidence']}</div>
                   <div class="metric-meta"><b>Definition:</b> {row['definition']}</div>
+                  <div class="metric-meta"><b>Source:</b> <a href="{row['definition_url']}" target="_blank">Provider glossary</a></div>
                   <div class="direction">{row['direction']}</div>
                   <div>{row['player_interpretation']}</div>
                   <div class="metric-meta"><b>Observed:</b> mean {row['mean_value']:.2f}{suffix}, median {row['median_value']:.2f}{suffix}, range {row['min_value']:.2f}{suffix} to {row['max_value']:.2f}{suffix}.</div>

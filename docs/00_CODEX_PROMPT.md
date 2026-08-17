@@ -15,7 +15,7 @@ Build a local-first Python 3.11 and Streamlit football analytics application. An
 
 ## Delivery sequence
 
-1. Project foundation and team analysis.
-2. Opta player-match analysis joined to team npxGD.
-3. Team and player comparison, reports and statistical stability tools.
-4. Event data and game-state/time analysis when suitable data is available.
+1. Project foundation and team analysis. Complete.
+2. Opta player-match analysis joined to team npxGD. Complete.
+3. Team and player comparison, reports and statistical stability tools. Complete.
+4. Event data and game-state/time analysis when suitable data is available. Future scope.

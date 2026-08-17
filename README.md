@@ -2,7 +2,7 @@
 
 OPPO xGD Lab is a local-first Streamlit application for investigating which team and player metrics move with non-penalty expected-goal difference (npxGD). It supports provider-aware imports so Wyscout and Opta definitions and calculations remain distinct.
 
-## Current release: Chunk 2
+## Current release: 1.0
 
 - Create and reopen local team projects.
 - Import Wyscout paired team/opponent exports.
@@ -20,8 +20,13 @@ OPPO xGD Lab is a local-first Streamlit application for investigating which team
 - Analyse each player independently with raw-per-appearance or minutes-aware per-90 values.
 - Filter by match minutes, total exposure, venue, starting role and analyst-maintained position group.
 - Export player style tables and player-npxGD correlation results.
+- Compare any two team imports across performance level, raw style and metric relationships with npxGD.
+- Sort comparison charts by Team A, Team B, relationship strength, gap, theme or metric name.
+- Compare selected players by style/output or by their separate match relationships with team npxGD.
+- Stress-test a selected team correlation with bootstrap intervals and leave-one-out analysis.
+- Build deterministic HTML, SVG, XLSX, CSV, Markdown and ZIP report artifacts.
 
-Team and player comparison, stability checks and richer reporting are planned for Chunk 3.
+Game-state and minute-window analysis remains deliberately unavailable until timestamped event data is supported.
 
 ## Run locally
 

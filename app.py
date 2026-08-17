@@ -5,15 +5,18 @@ from __future__ import annotations
 import streamlit as st
 
 from src.oppo_xgd_lab.projects import get_project, list_projects
+from src.oppo_xgd_lab.ui.comparison import render_comparison
 from src.oppo_xgd_lab.ui.home import render_home
+from src.oppo_xgd_lab.ui.method import render_method
 from src.oppo_xgd_lab.ui.player_analysis import render_player_analysis
+from src.oppo_xgd_lab.ui.reports import render_reports
 from src.oppo_xgd_lab.ui.styles import apply_styles, render_brand
 from src.oppo_xgd_lab.ui.team_analysis import render_team_analysis
 from src.oppo_xgd_lab.ui.upload import render_upload
 
 st.set_page_config(
     page_title="OPPO xGD Lab",
-    page_icon="◒",
+    page_icon="◼",
     layout="wide",
     initial_sidebar_state="expanded",
 )
@@ -30,11 +33,13 @@ def main() -> None:
         page = st.radio(
             "Workspace",
             [
-                "Project dashboard",
-                "Upload / Import",
+                "Overview",
+                "Import data",
                 "Team analysis",
                 "Player analysis",
-                "Build roadmap",
+                "Compare",
+                "Reports",
+                "Method",
             ],
             label_visibility="collapsed",
         )
@@ -52,13 +57,13 @@ def main() -> None:
             st.session_state.active_project_slug = selected
         else:
             st.caption("Create your first project from the dashboard.")
-        st.markdown('<p class="build-tag">PUBLIC BUILD · CHUNK 2</p>', unsafe_allow_html=True)
+        st.markdown('<p class="build-tag">RELEASE 1.0 · COMPLETE</p>', unsafe_allow_html=True)
 
     render_brand()
     project = get_project(st.session_state.get("active_project_slug", ""))
-    if page == "Project dashboard":
+    if page == "Overview":
         render_home(project)
-    elif page == "Upload / Import":
+    elif page == "Import data":
         if project is None:
             st.info("Create a project first. It gives the upload a team, season and local storage location.")
         else:
@@ -73,18 +78,15 @@ def main() -> None:
             st.info("Create a project and import matching Opta team and player files first.")
         else:
             render_player_analysis(project)
+    elif page == "Compare":
+        render_comparison()
+    elif page == "Reports":
+        if project is None:
+            st.info("Create a project and import team data first.")
+        else:
+            render_reports(project)
     else:
-        st.markdown("## Build roadmap")
-        st.markdown(
-            """
-            <div class="roadmap-grid">
-              <div class="roadmap-card active"><span>01 · LIVE</span><h3>Team foundation</h3><p>Projects, Wyscout and Opta import, provider-correct npxGD, correlations, lists and exports.</p></div>
-              <div class="roadmap-card active"><span>02 · LIVE</span><h3>Player relationships</h3><p>Opta player-match import, minutes-aware metrics and relationships with team npxGD.</p></div>
-              <div class="roadmap-card"><span>03 · NEXT</span><h3>Comparison studio</h3><p>Team A/B style, npxGD relationship charts, player comparison and report production.</p></div>
-            </div>
-            """,
-            unsafe_allow_html=True,
-        )
+        render_method()
 
 
 if __name__ == "__main__":

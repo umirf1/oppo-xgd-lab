@@ -20,3 +20,6 @@ A football analyst conducting opposition, team-performance or player-impact rese
 - Counts are not described as quality.
 - Unsupported filters are shown as unavailable, never simulated.
 - All outputs retain the correlation/causation caveat.
+- Performance level, style level and relationship with npxGD are separate analysis questions.
+- Cross-provider comparisons are restricted to matching canonical names and types, with an explicit definition warning.
+- Stability diagnostics show uncertainty rather than promoting a single correlation coefficient as definitive.

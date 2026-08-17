@@ -8,7 +8,7 @@ import pandas as pd
 import plotly.express as px
 import streamlit as st
 
-from ..analysis import calculate_correlations, generate_team_summary
+from ..analysis import calculate_correlations, correlation_stability, generate_team_summary
 from ..models import Project
 from ..storage import list_imports, load_team_import
 
@@ -119,7 +119,7 @@ def render_team_analysis(project: Project) -> None:
         y="metric",
         orientation="h",
         color="pearson_corr",
-        color_continuous_scale=[[0, "#D9542B"], [0.5, "#E7E0D1"], [1, "#3D7D88"]],
+        color_continuous_scale=[[0, "#b5b5b5"], [0.5, "#eeeeee"], [1, "#111111"]],
         color_continuous_midpoint=0,
         hover_data={
             "spearman_corr": ":.3f",
@@ -137,9 +137,9 @@ def render_team_analysis(project: Project) -> None:
         plot_bgcolor="rgba(0,0,0,0)",
         coloraxis_showscale=False,
         margin={"l": 20, "r": 20, "t": 25, "b": 30},
-        font={"family": "Manrope", "color": "#102D2A"},
+        font={"family": "Instrument Sans", "color": "#111111"},
     )
-    chart.add_vline(x=0, line_width=1, line_color="#102D2A")
+    chart.add_vline(x=0, line_width=1, line_color="#111111")
     st.plotly_chart(chart, width="stretch")
 
     summary = generate_team_summary(
@@ -148,7 +148,9 @@ def render_team_analysis(project: Project) -> None:
         match_count=len(matches),
         npxg_method=str(quality.get("npxg_method", "")),
     )
-    table_tab, list_tab, summary_tab = st.tabs(["Sortable table", "Detailed list", "Summary"])
+    table_tab, list_tab, summary_tab, stability_tab = st.tabs(
+        ["Sortable table", "Detailed list", "Summary", "Stability check"]
+    )
     with table_tab:
         st.dataframe(
             filtered[
@@ -191,6 +193,7 @@ def render_team_analysis(project: Project) -> None:
                   <h4>{row['metric']}</h4>
                   <div class="metric-meta"><span class="{sign_class}">Pearson: {row['pearson_corr']:+.2f}</span> · Spearman: {row['spearman_corr']:+.2f} · Type: {row['metric_type']} · Theme: {row['metric_category']} · n: {row['n']} · Confidence: {row['confidence']}</div>
                   <div class="metric-meta"><b>Definition:</b> {row['definition']}</div>
+                  <div class="metric-meta"><b>Source:</b> <a href="{row['definition_url']}" target="_blank">Provider glossary</a></div>
                   <div class="direction">{row['direction']}</div>
                   <div>{row['interpretation']}</div>
                   <div class="metric-meta"><b>Observed:</b> {_format_observed(row)}.</div>
@@ -201,6 +204,60 @@ def render_team_analysis(project: Project) -> None:
             )
     with summary_tab:
         st.markdown(summary)
+    with stability_tab:
+        st.caption(
+            "Bootstrap resampling asks whether the relationship keeps its direction in repeated versions of this sample. Leave-one-out checks whether one match drives it."
+        )
+        stability_metric = st.selectbox(
+            "Metric to stress-test",
+            correlations["metric"].tolist(),
+            key="stability_metric",
+        )
+        iterations = st.select_slider(
+            "Bootstrap iterations", [250, 500, 1000, 2000], value=500
+        )
+        stability, distribution = correlation_stability(
+            matches, stability_metric, iterations=iterations
+        )
+        stability_cards = st.columns(4)
+        stability_cards[0].metric("Observed Pearson", f"{stability['observed_corr']:+.2f}")
+        stability_cards[1].metric(
+            "95% bootstrap interval", f"{stability['ci_low']:+.2f} to {stability['ci_high']:+.2f}"
+        )
+        stability_cards[2].metric("Same-sign resamples", f"{stability['sign_consistency']:.0%}")
+        stability_cards[3].metric("Assessment", str(stability["rating"]).title())
+        distribution_chart = px.histogram(
+            distribution,
+            x="pearson_corr",
+            nbins=32,
+            color_discrete_sequence=["#222222"],
+            labels={"pearson_corr": "Bootstrap Pearson correlation"},
+        )
+        distribution_chart.add_vline(
+            x=float(stability["observed_corr"]), line_width=2, line_color="#777777"
+        )
+        distribution_chart.add_vline(x=0, line_width=1, line_dash="dot", line_color="#111111")
+        distribution_chart.update_layout(
+            height=420,
+            paper_bgcolor="rgba(0,0,0,0)",
+            plot_bgcolor="rgba(0,0,0,0)",
+            showlegend=False,
+            margin={"l": 20, "r": 20, "t": 20, "b": 30},
+        )
+        st.plotly_chart(distribution_chart, width="stretch")
+        st.markdown(
+            f"**Leave-one-out range:** {stability['loo_min']:+.2f} to {stability['loo_max']:+.2f}. "
+            f"The largest change after removing one match is {stability['loo_max_change']:.2f}."
+        )
+        st.caption(
+            "Stable means the 95% bootstrap interval excludes zero and at least 90% of resamples retain the observed direction. It still does not establish causality."
+        )
+        st.download_button(
+            "Bootstrap samples CSV",
+            distribution.to_csv(index=False).encode("utf-8"),
+            f"{project.slug}_{stability_metric}_stability.csv",
+            "text/csv",
+        )
 
     st.markdown("### Export this analysis")
     downloads = st.columns(4)

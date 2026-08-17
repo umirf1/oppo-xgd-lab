@@ -17,6 +17,9 @@
 - `ingest`: source detection and provider adapters.
 - `metrics`: canonical names, definitions and taxonomy.
 - `analysis`: targets, correlations, confidence and summaries.
+- `analysis.comparison`: unit-aware team and player comparison frames.
+- `analysis.stability`: seeded bootstrap and leave-one-out diagnostics.
+- `analysis.reporting`: portable HTML, SVG and ZIP report artifacts.
 - `storage`: DuckDB and processed-file persistence.
 - `ui`: Streamlit pages and visual system.
 
@@ -41,3 +44,5 @@ Every import, match and result stores `provider`. Analyses use one provider targ
 - Player relationships use one observation per player per fixture and are never calculated across pooled squad rows.
 - Per-90 conversion applies only to volume, successful-volume and output metrics.
 - Zero-minute squad rows remain stored but are excluded before player analysis.
+- Multi-metric style charts use a documented within-selection index while retaining raw means in the table/hover data.
+- Bootstrap resampling uses a fixed default seed so the same input and settings produce the same result.

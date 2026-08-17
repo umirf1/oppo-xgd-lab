@@ -21,13 +21,17 @@
 - Editable player position registry.
 - Real-file validation: 760 Opta squad rows across 38 fixtures, with all rows matched to team npxGD and zero-minute rows excluded from analysis.
 
-## Chunk 3: comparison and reporting (next)
+## Chunk 3: comparison and reporting (live)
 
 - Team raw-style and npxGD-relationship comparison.
 - Sort by Team A, Team B, absolute relationship and theme.
 - Cross-provider equivalence controls.
 - Bootstrap/leave-one-out stability views.
 - Report image and richer XLSX/HTML exports.
+
+## Release status
+
+Chunks 1-3 are complete and form release 1.0. The supported product now covers local projects, Wyscout/Opta team analysis, Opta player analysis, team/player comparison, stability diagnostics and deterministic reporting. Event-data ingestion and game-state/time filters remain future scope because the supplied files do not contain the required timestamps and score-state events.
 
 ## Parser requirement
 
